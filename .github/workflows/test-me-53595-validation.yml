@@ -1,0 +1,33 @@
+name: GenAI normalizer focused validation
+
+on:
+  push:
+    branches:
+      - test-me-53595-validation
+
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: processor/genainormalizerprocessor/go.mod
+          cache: true
+          cache-dependency-path: processor/genainormalizerprocessor/go.sum
+      - name: Check Go formatting
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          bad=$(gofmt -l processor/genainormalizerprocessor/processor.go processor/genainormalizerprocessor/processor_test.go processor/genainormalizerprocessor/internal/openinference/valuemappings.go processor/genainormalizerprocessor/internal/openllmetry/valuemappings.go)
+          if [ -n "$bad" ]; then echo "$bad"; exit 1; fi
+      - name: Module tests
+        working-directory: processor/genainormalizerprocessor
+        run: go test ./...
+      - name: Go vet
+        working-directory: processor/genainormalizerprocessor
+        run: go vet ./...
