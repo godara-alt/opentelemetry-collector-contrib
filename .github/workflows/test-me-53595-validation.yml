@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - test-me-53595-validation
+  workflow_dispatch:
 
 jobs:
   validate:
