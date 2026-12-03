@@ -1,0 +1,25 @@
+name: GenAI normalizer baseline regression
+
+on:
+  push:
+    branches:
+      - test-me-53595-baseline
+  workflow_dispatch:
+
+jobs:
+  reproduce:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: processor/genainormalizerprocessor/go.mod
+          cache: true
+          cache-dependency-path: processor/genainormalizerprocessor/go.sum
+      - name: Reproduce original incorrect mappings
+        working-directory: processor/genainormalizerprocessor
+        run: go test -run '^TestNormalize_BuiltInKindGates$' -count=1 .
